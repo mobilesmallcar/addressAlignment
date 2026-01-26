@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地址智能解析系统</title>
+    <style>
+        /* 基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 头部样式 */
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        /* 主要内容区域 */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 卡片样式 */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #eaeaea;
+        }
+
+        .card-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-header .icon {
+            color: #3498db;
+            font-size: 20px;
+        }
+
+        /* 输入区域 */
+        .input-section {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .textarea-input {
+            width: 100%;
+            min-height: 160px;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            line-height: 1.5;
+            resize: vertical;
+            transition: border-color 0.2s;
+        }
+
+        .textarea-input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .textarea-input.small {
+            min-height: 80px;
+        }
+
+        /* 统计信息 */
+        .stats {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .stat-item {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            flex: 1;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+            box-shadow: 0 4px 12px rgba(149, 165, 166, 0.2);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-group .btn {
+            flex: 1;
+        }
+
+        /* 结果区域 */
+        .result-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid #3498db;
+        }
+
+        .result-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eaeaea;
+        }
+
+        .result-index {
+            font-weight: 600;
+            color: #2c3e50;
+            background: #e3f2fd;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .result-status {
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .field-item {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #eee;
+        }
+
+        .field-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .field-value {
+            font-size: 14px;
+            color: #2c3e50;
+            font-weight: 500;
+            word-break: break-all;
+        }
+
+        .field-value.empty {
+            color: #bdc3c7;
+            font-style: italic;
+        }
+
+        /* 表格样式 */
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .result-table th {
+            background: #f8f9fa;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+            border-bottom: 2px solid #eaeaea;
+        }
+
+        .result-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #eaeaea;
+            font-size: 14px;
+        }
+
+        .result-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* 加载动画 */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        .loading-text {
+            color: #666;
+            font-size: 15px;
+        }
+
+        /* 消息提示 */
+        .message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.3s ease;
+            max-width: 400px;
+        }
+
+        .message.success {
+            border-left: 4px solid #27ae60;
+        }
+
+        .message.error {
+            border-left: 4px solid #e74c3c;
+        }
+
+        .message.info {
+            border-left: 4px solid #3498db;
+        }
+
+        .message-icon {
+            font-size: 20px;
+        }
+
+        .message.success .message-icon {
+            color: #27ae60;
+        }
+
+        .message.error .message-icon {
+            color: #e74c3c;
+        }
+
+        .message.info .message-icon {
+            color: #3498db;
+        }
+
+        /* 动画 */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        /* 辅助类 */
+        .hidden {
+            display: none;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-20 {
+            margin-top: 20px;
+        }
+
+        .mb-20 {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>📍 地址智能解析系统</h1>
+            <p>基于AI技术的地址智能解析服务，支持单条和批量地址解析</p>
+        </div>
+
+        <!-- 主要内容 -->
+        <div class="main-content">
+            <!-- 输入卡片 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>
+                        <span class="icon">✏️</span>
+                        地址输入
+                    </h2>
+                </div>
+
+                <div class="input-section">
+                    <label class="input-label">输入地址文本</label>
+                    <textarea
+                        class="textarea-input"
+                        id="addressInput"
+                        placeholder="请输入地址文本，支持单条或批量处理（每行一个地址），例如：
+邱金凤18582166250西藏自治区拉萨市墨竹工卡县工卡镇27号楼
+高霞 13139243427北京市市辖区东风街道27号楼"
+                        rows="6"
+                    ></textarea>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="addressCount">0</div>
+                        <div class="stat-label">地址数量</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="charCount">0</div>
+                        <div class="stat-label">字符数量</div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn" onclick="processAddresses()" id="processBtn">
+                        开始解析
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearInput()">
+                        清空输入
+                    </button>
+                    <button class="btn btn-secondary" onclick="loadExample()">
+                        加载示例
+                    </button>
+                </div>
+            </div>
+
+            <!-- 结果卡片 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>
+                        <span class="icon">📊</span>
+                        解析结果
+                    </h2>
+                </div>
+
+                <!-- 加载状态 -->
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <div class="loading-text" id="loadingText">正在解析地址...</div>
+                </div>
+
+                <!-- 结果内容 -->
+                <div id="resultContent">
+                    <div class="text-center" style="color: #95a5a6; padding: 40px 0;">
+                        <div style="font-size: 48px; margin-bottom: 16px;">📍</div>
+                        <p>输入地址并点击"开始解析"按钮</p>
+                        <p style="font-size: 14px; margin-top: 8px;">结果将显示在这里</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let lastResults = [];
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 监听输入变化
+            document.getElementById('addressInput').addEventListener('input', updateCounts);
+
+            // 初始计数
+            updateCounts();
+
+            // 检查服务状态
+            checkServiceHealth();
+        });
+
+        // 更新计数
+        function updateCounts() {
+            const input = document.getElementById('addressInput').value;
+            const lines = input.split('\n').filter(line => line.trim().length > 0);
+
+            document.getElementById('addressCount').textContent = lines.length;
+            document.getElementById('charCount').textContent = input.length;
+        }
+
+        // 处理地址
+        async function processAddresses() {
+            const input = document.getElementById('addressInput').value.trim();
+            const lines = input.split('\n').filter(line => line.trim().length > 0);
+            const processBtn = document.getElementById('processBtn');
+
+            if (lines.length === 0) {
+                showMessage('请输入地址文本', 'error');
+                return;
+            }
+
+            if (lines.length > 100) {
+                showMessage('单次处理地址数量不能超过100条', 'error');
+                return;
+            }
+
+            // 禁用按钮，显示加载
+            processBtn.disabled = true;
+            showLoading(`正在解析 ${lines.length} 个地址...`);
+
+            try {
+                const startTime = Date.now();
+
+                // 构建请求数据（严格按照接口格式）
+                const requestData = {
+                    messages: lines
+                };
+
+                const response = await fetch('/address_alignment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                const processingTime = ((Date.now() - startTime) / 1000).toFixed(2);
+
+                if (!response.ok) {
+                    let errorDetail = '请求失败';
+                    try {
+                        const errorData = await response.json();
+                        errorDetail = errorData.detail || errorData.message || errorDetail;
+                    } catch (e) {
+                        errorDetail = `HTTP ${response.status}: ${response.statusText}`;
+                    }
+                    throw new Error(errorDetail);
+                }
+
+                const result = await response.json();
+
+                // 保存结果
+                lastResults = result.results;
+
+                // 显示结果
+                displayResults(result);
+
+                showMessage(`解析完成，处理了 ${result.count} 个地址，耗时 ${processingTime} 秒`, 'success');
+
+            } catch (error) {
+                console.error('解析失败:', error);
+                showMessage(`解析失败: ${error.message}`, 'error');
+
+                // 清空结果区域
+                document.getElementById('resultContent').innerHTML = `
+                    <div class="text-center" style="color: #e74c3c; padding: 40px 0;">
+                        <div style="font-size: 48px; margin-bottom: 16px;">❌</div>
+                        <p>地址解析失败</p>
+                        <p style="font-size: 14px; margin-top: 8px; color: #95a5a6;">${error.message}</p>
+                    </div>
+                `;
+            } finally {
+                // 恢复按钮状态，隐藏加载
+                processBtn.disabled = false;
+                hideLoading();
+            }
+        }
+
+        // 显示结果
+        function displayResults(data) {
+            const results = data.results;
+            const count = data.count;
+
+            let html = '';
+
+            if (count === 1) {
+                // 单条结果显示详细表格
+                const item = results[0];
+                html = `
+                    <div class="stats mb-20">
+                        <div class="stat-item">
+                            <div class="stat-value">${count}</div>
+                            <div class="stat-label">处理数量</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${data.success ? '是' : '否'}</div>
+                            <div class="stat-label">处理成功</div>
+                        </div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-grid">
+                            ${createFieldItem('省份', item.prov)}
+                            ${createFieldItem('城市', item.city)}
+                            ${createFieldItem('区/县', item.district)}
+                            ${createFieldItem('街道/乡镇', item.town)}
+                            ${createFieldItem('详细地址', item.detail)}
+                            ${createFieldItem('姓名', item.name)}
+                            ${createFieldItem('电话', item.phone)}
+                        </div>
+                    </div>
+                `;
+            } else {
+                // 批量结果显示表格
+                html = `
+                    <div class="stats mb-20">
+                        <div class="stat-item">
+                            <div class="stat-value">${count}</div>
+                            <div class="stat-label">处理总数</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${data.success ? '是' : '否'}</div>
+                            <div class="stat-label">处理成功</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${count}</div>
+                            <div class="stat-label">成功数量</div>
+                        </div>
+                    </div>
+
+                    <table class="result-table">
+                        <thead>
+                            <tr>
+                                <th>序号</th>
+                                <th>省份</th>
+                                <th>城市</th>
+                                <th>区/县</th>
+                                <th>姓名</th>
+                                <th>电话</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                results.forEach((item, index) => {
+                    html += `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td>${formatFieldValue(item.prov)}</td>
+                            <td>${formatFieldValue(item.city)}</td>
+                            <td>${formatFieldValue(item.district)}</td>
+                            <td>${formatFieldValue(item.name)}</td>
+                            <td>${formatFieldValue(item.phone)}</td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table>';
+
+                // 添加导出按钮
+                html += `
+                    <div class="btn-group mt-20">
+                        <button class="btn" onclick="exportResults('json')">
+                            导出JSON
+                        </button>
+                        <button class="btn btn-secondary" onclick="exportResults('csv')">
+                            导出CSV
+                        </button>
+                    </div>
+                `;
+            }
+
+            document.getElementById('resultContent').innerHTML = html;
+        }
+
+        // 创建字段显示项
+        function createFieldItem(label, value) {
+            const displayValue = formatFieldValue(value);
+            const isEmpty = !value;
+
+            return `
+                <div class="field-item">
+                    <div class="field-label">${label}</div>
+                    <div class="field-value ${isEmpty ? 'empty' : ''}">
+                        ${displayValue}
+                    </div>
+                </div>
+            `;
+        }
+
+        // 格式化字段值
+        function formatFieldValue(value) {
+            if (value === null || value === undefined || value === '') {
+                return '—';
+            }
+            return value;
+        }
+
+        // 导出结果
+        function exportResults(format) {
+            if (lastResults.length === 0) {
+                showMessage('没有可导出的数据', 'info');
+                return;
+            }
+
+            let content, mimeType, filename;
+
+            if (format === 'json') {
+                content = JSON.stringify(lastResults, null, 2);
+                mimeType = 'application/json';
+                filename = `address_results_${new Date().getTime()}.json`;
+            } else {
+                // CSV格式
+                const headers = ['省份', '城市', '区/县', '街道/乡镇', '详细地址', '姓名', '电话'];
+                const rows = lastResults.map(item => [
+                    item.prov || '',
+                    item.city || '',
+                    item.district || '',
+                    item.town || '',
+                    item.detail || '',
+                    item.name || '',
+                    item.phone || ''
+                ]);
+
+                content = [headers, ...rows]
+                    .map(row => row.map(cell => `"${cell}"`).join(','))
+                    .join('\n');
+                mimeType = 'text/csv';
+                filename = `address_results_${new Date().getTime()}.csv`;
+            }
+
+            // 创建下载链接
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showMessage(`已导出 ${lastResults.length} 条结果`, 'success');
+        }
+
+        // 清空输入
+        function clearInput() {
+            const input = document.getElementById('addressInput');
+            if (input.value.trim()) {
+                if (confirm('确定要清空输入内容吗？')) {
+                    input.value = '';
+                    updateCounts();
+
+                    // 清空结果区域
+                    document.getElementById('resultContent').innerHTML = `
+                        <div class="text-center" style="color: #95a5a6; padding: 40px 0;">
+                            <div style="font-size: 48px; margin-bottom: 16px;">📍</div>
+                            <p>输入地址并点击"开始解析"按钮</p>
+                            <p style="font-size: 14px; margin-top: 8px;">结果将显示在这里</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // 加载示例
+        function loadExample() {
+            const examples = [
+                "邱金凤18582166250西藏自治区拉萨市墨竹工卡县工卡镇27号楼",
+                "高霞 13139243427北京市市辖区东风街道27号楼",
+                "新疆维吾尔自治区划阿拉尔市金杨镇27号楼 刘燕 14727827196",
+                "中国浙江省杭州市余杭区葛墩路27号楼傅婷15830444519",
+                "张伟 13912345678 上海市浦东新区陆家嘴环路100号"
+            ];
+
+            document.getElementById('addressInput').value = examples.join('\n');
+            updateCounts();
+            showMessage('已加载示例地址', 'info');
+        }
+
+        // 显示加载状态
+        function showLoading(text) {
+            const loading = document.getElementById('loading');
+            const loadingText = document.getElementById('loadingText');
+
+            loadingText.textContent = text || '正在处理...';
+            loading.classList.add('active');
+
+            // 清空结果区域
+            document.getElementById('resultContent').innerHTML = '';
+        }
+
+        // 隐藏加载状态
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('active');
+        }
+
+        // 显示消息提示
+        function showMessage(text, type = 'info') {
+            // 移除已有的消息
+            const existingMessage = document.querySelector('.message');
+            if (existingMessage) {
+                existingMessage.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    if (existingMessage.parentNode) {
+                        existingMessage.parentNode.removeChild(existingMessage);
+                    }
+                }, 300);
+            }
+
+            // 创建新消息
+            const message = document.createElement('div');
+            message.className = `message ${type}`;
+
+            const icon = type === 'success' ? '✅' :
+                        type === 'error' ? '❌' : 'ℹ️';
+
+            message.innerHTML = `
+                <span class="message-icon">${icon}</span>
+                <span>${text}</span>
+            `;
+
+            document.body.appendChild(message);
+
+            // 3秒后自动移除
+            setTimeout(() => {
+                if (message.parentNode) {
+                    message.style.animation = 'slideOut 0.3s ease';
+                    setTimeout(() => {
+                        if (message.parentNode) {
+                            message.parentNode.removeChild(message);
+                        }
+                    }, 300);
+                }
+            }, 3000);
+        }
+
+        // 检查服务健康状态
+        async function checkServiceHealth() {
+            try {
+                const response = await fetch('/api/health');
+                if (response.ok) {
+                    console.log('服务状态正常');
+                } else {
+                    console.warn('服务状态异常');
+                }
+            } catch (error) {
+                console.error('无法连接到服务:', error);
+            }
+        }
+    </script>
+</body>
+</html>
