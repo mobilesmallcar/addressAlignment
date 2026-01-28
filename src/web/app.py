@@ -1,7 +1,6 @@
 import logging
 from typing import List, Optional
 from pathlib import Path
-import os
 
 import uvicorn
 from fastapi import FastAPI, HTTPException

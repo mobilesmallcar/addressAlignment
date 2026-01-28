@@ -11,7 +11,7 @@ MYSQL_CONFIG = {
 }
 
 ROOT_DIR = Path(__file__).parent.parent.parent
-# ROOT_DIR = Path(r'D:\shangguigu\github\A-project\address_alignment')
+# ROOT_DIR = Path(r'D:\shangguigu\github\A-project-nlp\address_alignment')
 
 # 设置目录
 DATA_ROW_DIR = ROOT_DIR / 'data' / 'raw'
