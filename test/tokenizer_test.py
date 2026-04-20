@@ -1,6 +1,6 @@
 from transformers import AutoTokenizer
 
-tokenizer = AutoTokenizer.from_pretrained(r"pretrained\roberta-small-wwm-chinese-cluecorpussmall")
+tokenizer = AutoTokenizer.from_pretrained("uer/roberta-small-wwm-chinese-cluecorpussmall")
 # {"text": ["曹", "秀", "华", "1", "3", "2", "1", "4", "7", "3", "0", "0", "5", "5", "余", "姚", "市", "临", "山", "镇",
 #           "车", "站", "西", "路", "0", "0", "号"],
 #  "labels": ["B-name", "I-name", "E-name", "B-phone", "I-phone", "I-phone", "I-phone", "I-phone", "I-phone", "I-phone",

@@ -41,6 +41,9 @@ def process_data():
                 converted = label_list
             converted_labels.append(converted)
         for i in range(len(example["text"])):
+            # 原始词：[我，在，朝阳区]
+            # 分词后：[我，在，朝，阳，区]
+            # word_ids：[0,  1,  2,  2,  2]
             word_ids = inputs.word_ids(batch_index=i)
             label_seq = converted_labels[i]
             aligned = []
@@ -60,6 +63,7 @@ def process_data():
         )
         for k, v in dataset_dict.items()
     }
+    print(datas['train'][0])
     for type in ['train', 'test', 'valid']:
         save_path = DATA_PROCESSED_DIR / type
         datas[type].save_to_disk(str(save_path))
